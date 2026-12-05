@@ -1,6 +1,8 @@
 package com.example.vulnerable;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.apache.commons.lang.ObjectUtils.Null;
 import org.springframework.web.bind.annotation.*;
 import org.w3c.dom.Document;
 import org.yaml.snakeyaml.Yaml;
@@ -86,7 +88,7 @@ public class VulnerableController {
 
         // Vulnerable: Direct string concatenation simulating SQL injection
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-        System.out.println("Query: " + query);  // This would be vulnerable in real SQL
+        System.out.println("Query: " + query); // This would be vulnerable in real SQL
 
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
