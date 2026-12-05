@@ -1,6 +1,7 @@
 package com.example.vulnerable;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 import org.apache.commons.lang.ObjectUtils.Null;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
@@ -166,12 +168,27 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Unrestricted File Upload (CWE-434)
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MiB
+    
     @PostMapping("/upload")
     public Map<String, Object> uploadFile(@RequestParam("file") String fileContent,
                                           @RequestParam("filename") String filename) {
         Map<String, Object> response = new HashMap<>();
         try {
             // Vulnerable: No file type validation, no size limits
+            byte[] fileBytes = fileContent.getBytes(StandardCharsets.UTF_8);
+            if (fileBytes.length > MAX_FILE_SIZE) {
+                response.put(KEY_SUCCESS, false);
+                response.put(KEY_ERROR, "File too big");
+                return response;
+            }
+
+            if (filename == null || filename.isBlank()) {
+                response.put(KEY_SUCCESS, false);
+                response.put(KEY_ERROR, "Invalid filename");
+                return response;
+            }
+            
             String uploadPath = System.getProperty("user.dir") + "/uploads/" + filename;
             Files.write(Paths.get(uploadPath), fileContent.getBytes());
 
