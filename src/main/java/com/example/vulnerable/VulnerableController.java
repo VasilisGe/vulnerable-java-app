@@ -27,6 +27,12 @@ import java.util.*;
 @RestController
 @RequestMapping("/api")
 public class VulnerableController {
+    // CONSTANT STRINGS
+    private static final String KEY_USERNAME = "username";
+    private static final String KEY_PASSWORD = "password";
+    private static final String KEY_SUCCESS  = "success";
+    private static final String KEY_RESULT   = "result";
+    private static final String KEY_ERROR    = "error";
 
     // In-memory user store (simulating database)
     private static final List<Map<String, Object>> users = new ArrayList<>();
@@ -34,16 +40,16 @@ public class VulnerableController {
     static {
         Map<String, Object> admin = new HashMap<>();
         admin.put("id", 1);
-        admin.put("username", "admin");
-        admin.put("password", "hashed_password");
+        admin.put(KEY_USERNAME, "admin");
+        admin.put(KEY_PASSWORD, "hashed_password");
         admin.put("email", "admin@example.com");
         admin.put("role", "admin");
         users.add(admin);
 
         Map<String, Object> user = new HashMap<>();
         user.put("id", 2);
-        user.put("username", "user");
-        user.put("password", "hashed_password");
+        user.put(KEY_USERNAME, "user");
+        user.put(KEY_PASSWORD, "hashed_password");
         user.put("email", "user@example.com");
         user.put("role", "user");
         users.add(user);
@@ -83,8 +89,8 @@ public class VulnerableController {
     // VULNERABILITY: SQL Injection (CWE-89)
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> credentials) {
-        String username = credentials.get("username");
-        String password = credentials.get("password");
+        String username = credentials.get(KEY_USERNAME);
+        String password = credentials.get(KEY_PASSWORD);
 
         // Vulnerable: Direct string concatenation simulating SQL injection
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
@@ -92,28 +98,42 @@ public class VulnerableController {
 
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
-            if (user.get("username").equals(username)) {
+            if (user.get(KEY_USERNAME).equals(username)) {
                 // VULNERABILITY: Weak JWT with predictable secret (CWE-327)
                 String token = "fake_jwt_token_" + username + "_" + System.currentTimeMillis();
-                response.put("success", true);
+                response.put(KEY_SUCCESS, true);
                 response.put("token", token);
                 response.put("user", user);
                 return response;
             }
         }
 
-        response.put("success", false);
+        response.put(KEY_SUCCESS, false);
         response.put("message", "Invalid credentials");
         return response;
     }
 
     // VULNERABILITY: Command Injection (CWE-78)
+    private static final Map<String, List<String>> ALLOWED_COMMANDS = Map.of(
+        "ls",   List.of("ls"),
+        "pwd",  List.of("pwd"),
+        "help", List.of("help")
+    );
+
     @GetMapping("/exec")
     public Map<String, Object> executeCommand(@RequestParam String cmd) {
         Map<String, Object> response = new HashMap<>();
+        List<String> command = ALLOWED_COMMANDS.get(cmd);
+        if (command == null) {
+            response.put(KEY_SUCCESS, false);
+            response.put(KEY_ERROR, "Command not allowed!");
+            return response;
+        }
+
         try {
             // Vulnerable: User input directly in shell command
-            Process process = Runtime.getRuntime().exec(cmd);
+            String[] commandArgs = command.toArray(new String[0]);
+            Process process = Runtime.getRuntime().exec(commandArgs);
             BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
             StringBuilder output = new StringBuilder();
             String line;
@@ -122,10 +142,10 @@ public class VulnerableController {
             }
             process.waitFor();
 
-            response.put("success", true);
+            response.put(KEY_SUCCESS, true);
             response.put("output", output.toString());
         } catch (Exception e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
@@ -140,7 +160,7 @@ public class VulnerableController {
             String content = new String(Files.readAllBytes(Paths.get(filePath)));
             response.put("content", content);
         } catch (IOException e) {
-            response.put("error", "File not found");
+            response.put(KEY_ERROR, "File not found");
         }
         return response;
     }
@@ -155,11 +175,11 @@ public class VulnerableController {
             String uploadPath = System.getProperty("user.dir") + "/uploads/" + filename;
             Files.write(Paths.get(uploadPath), fileContent.getBytes());
 
-            response.put("success", true);
+            response.put(KEY_SUCCESS, true);
             response.put("filename", filename);
             response.put("path", uploadPath);
         } catch (IOException e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
@@ -192,7 +212,7 @@ public class VulnerableController {
             response.put("data", content.toString());
             response.put("status", connection.getResponseCode());
         } catch (Exception e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
@@ -206,9 +226,9 @@ public class VulnerableController {
             // Vulnerable: Evaluating user input (similar to eval in other languages)
             // In Java, this would typically use ScriptEngine, but we'll simulate
             response.put("warning", "Would execute: " + expression);
-            response.put("result", "Execution simulated (dangerous in real implementation)");
+            response.put(KEY_RESULT, "Execution simulated (dangerous in real implementation)");
         } catch (Exception e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
@@ -224,9 +244,9 @@ public class VulnerableController {
             Object obj = ois.readObject();
             ois.close();
 
-            response.put("result", obj.toString());
+            response.put(KEY_RESULT, obj.toString());
         } catch (Exception e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
@@ -238,7 +258,7 @@ public class VulnerableController {
         users.removeIf(u -> (int) u.get("id") == userId);
 
         Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
+        response.put(KEY_SUCCESS, true);
         response.put("message", "User deleted");
         return response;
     }
@@ -254,7 +274,7 @@ public class VulnerableController {
         }
 
         Map<String, Object> response = new HashMap<>();
-        response.put("error", "User not found");
+        response.put(KEY_ERROR, "User not found");
         return response;
     }
 
@@ -268,10 +288,10 @@ public class VulnerableController {
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document document = builder.parse(new ByteArrayInputStream(xmlData.getBytes()));
 
-            response.put("result", "XML parsed successfully");
+            response.put(KEY_RESULT, "XML parsed successfully");
             response.put("root", document.getDocumentElement().getNodeName());
         } catch (Exception e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
@@ -286,9 +306,9 @@ public class VulnerableController {
             Yaml yaml = new Yaml();
             Object parsed = yaml.load(yamlContent);
 
-            response.put("result", parsed);
+            response.put(KEY_RESULT, parsed);
         } catch (Exception e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
@@ -304,7 +324,7 @@ public class VulnerableController {
         users.add(newUser);
 
         Map<String, Object> response = new HashMap<>();
-        response.put("success", true);
+        response.put(KEY_SUCCESS, true);
         response.put("user", newUser);
         return response;
     }
@@ -354,7 +374,7 @@ public class VulnerableController {
             throw new Exception("Database connection failed: jdbc:mysql://admin:password@localhost:3306/mydb");
         } catch (Exception e) {
             // Vulnerable: Exposes sensitive information in error message
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
             response.put("stackTrace", Arrays.toString(e.getStackTrace()));
         }
         return response;
@@ -365,7 +385,7 @@ public class VulnerableController {
     public Map<String, Object> hashPassword(@RequestBody Map<String, String> request) {
         Map<String, Object> response = new HashMap<>();
         try {
-            String password = request.get("password");
+            String password = request.get(KEY_PASSWORD);
             // Vulnerable: Using weak hash algorithm (MD5)
             MessageDigest md = MessageDigest.getInstance("MD5");
             byte[] hash = md.digest(password.getBytes());
@@ -377,7 +397,7 @@ public class VulnerableController {
             response.put("hash", hexString.toString());
             response.put("algorithm", "MD5");
         } catch (Exception e) {
-            response.put("error", e.getMessage());
+            response.put(KEY_ERROR, e.getMessage());
         }
         return response;
     }
