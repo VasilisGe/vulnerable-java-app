@@ -12,6 +12,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+
+import static org.mockito.ArgumentMatchers.startsWith;
+
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -202,8 +205,16 @@ public class VulnerableController {
                 return response;
             }
             
-            String uploadPath = System.getProperty("user.dir") + "/uploads/" + filename;
-            Files.write(Paths.get(uploadPath), fileContent.getBytes());
+            String uploadPath = System.getProperty("user.dir") + "/uploads/";
+            Path targetPath = new File(uploadPath).toPath().normalize();
+            
+            File file = new File(targetPath.toFile(), filename);
+            Path filePath = file.toPath().normalize();
+            if (!filePath.startsWith(targetPath)) {
+                throw new IOException("Entry is outside of the target directory");
+            }
+
+            Files.write(filePath, fileContent.getBytes());
 
             response.put(KEY_SUCCESS, true);
             response.put("filename", filename);
