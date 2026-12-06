@@ -18,6 +18,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.sql.*;
 import java.util.*;
@@ -158,8 +159,20 @@ public class VulnerableController {
         Map<String, Object> response = new HashMap<>();
         try {
             // Vulnerable: No sanitization of file path
-            String filePath = System.getProperty("user.dir") + "/uploads/" + filename;
-            String content = new String(Files.readAllBytes(Paths.get(filePath)));
+            String targetDir = System.getProperty("user.dir") + "/uploads/";
+            Path targetPath = new File(targetDir).toPath().normalize();
+            
+            File file = new File(targetPath.toFile(), filename);
+            if (!file.toPath().normalize().startsWith(targetPath)) {
+                throw new IOException("Entry is outside of the target directory");
+            }
+
+            if (!file.isFile()) {
+                response.put(KEY_ERROR, "File not found");
+                return response;
+            }
+
+            String content = new String(Files.readAllBytes(file.toPath()));
             response.put("content", content);
         } catch (IOException e) {
             response.put(KEY_ERROR, "File not found");
