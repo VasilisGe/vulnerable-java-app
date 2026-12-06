@@ -5,6 +5,7 @@ import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 import org.apache.commons.lang.ObjectUtils.Null;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.HtmlUtils;
 import org.w3c.dom.Document;
 import org.yaml.snakeyaml.Yaml;
 
@@ -12,8 +13,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-
-import static org.mockito.ArgumentMatchers.startsWith;
 
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -229,6 +228,7 @@ public class VulnerableController {
     @GetMapping("/search")
     public String search(@RequestParam String query) {
         // Vulnerable: Reflects user input without sanitization
+        query = HtmlUtils.htmlEscape(query);
         return "<h1>Search Results for: " + query + "</h1>";
     }
 
