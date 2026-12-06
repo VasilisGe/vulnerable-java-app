@@ -454,7 +454,7 @@ public class VulnerableController {
         try {
             String password = request.get(KEY_PASSWORD);
             // Vulnerable: Using weak hash algorithm (MD5)
-            MessageDigest md = MessageDigest.getInstance("MD5");
+            MessageDigest md = MessageDigest.getInstance("SHA-512");
             byte[] hash = md.digest(password.getBytes());
             StringBuilder hexString = new StringBuilder();
             for (byte b : hash) {
@@ -462,7 +462,7 @@ public class VulnerableController {
             }
 
             response.put("hash", hexString.toString());
-            response.put("algorithm", "MD5");
+            response.put("algorithm", "SHA-512");
         } catch (Exception e) {
             response.put(KEY_ERROR, e.getMessage());
         }
