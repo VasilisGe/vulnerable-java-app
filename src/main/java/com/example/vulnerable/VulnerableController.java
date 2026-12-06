@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.sql.*;
 import java.util.*;
 
@@ -405,10 +406,10 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Insecure Randomness (CWE-330)
+    private Random random = new SecureRandom();
     @GetMapping("/token")
     public Map<String, Object> getToken() {
         // Vulnerable: Random is not cryptographically secure
-        Random random = new Random();
         String token = "";
         for (int i = 0; i < 16; i++) {
             token += (char) ('a' + random.nextInt(26));
