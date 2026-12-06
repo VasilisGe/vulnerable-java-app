@@ -304,6 +304,10 @@ public class VulnerableController {
             ObjectInputStream ois = new SecureObjectInputStream(bis);
             Object obj = ois.readObject();
             ois.close();
+            if (obj == null) {
+                response.put(KEY_ERROR, "Deserialization object is null");
+                return response;
+            } 
 
             response.put(KEY_RESULT, obj.toString());
         } catch (Exception e) {
