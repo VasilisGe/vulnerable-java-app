@@ -150,6 +150,9 @@ public class VulnerableController {
 
             response.put(KEY_SUCCESS, true);
             response.put("output", output.toString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            response.put(KEY_ERROR, "Command execution was interrupted.");
         } catch (Exception e) {
             response.put(KEY_ERROR, e.getMessage());
         }
@@ -243,7 +246,7 @@ public class VulnerableController {
             if (!allowedUrls.contains(url)) {
                 throw new IllegalArgumentException("Url is not allowed: " + url);
             }
-            
+
             URL targetUrl = new URL(url);
             
             HttpURLConnection connection = (HttpURLConnection) targetUrl.openConnection();
