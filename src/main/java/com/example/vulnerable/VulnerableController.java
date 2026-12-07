@@ -240,11 +240,12 @@ public class VulnerableController {
         try {
             // Vulnerable: No URL validation, allows internal network access
             List<String> allowedUrls = Arrays.asList("https://google.com", "https://www.wikipedia.org");
-            URL targetUrl = new URL(url);
-            if (!allowedUrls.contains(targetUrl.toString())) {
-                throw new IllegalArgumentException("Url is not allowed: " + targetUrl);
+            if (!allowedUrls.contains(url)) {
+                throw new IllegalArgumentException("Url is not allowed: " + url);
             }
-
+            
+            URL targetUrl = new URL(url);
+            
             HttpURLConnection connection = (HttpURLConnection) targetUrl.openConnection();
             connection.setRequestMethod("GET");
 
