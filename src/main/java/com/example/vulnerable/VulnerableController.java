@@ -239,7 +239,12 @@ public class VulnerableController {
         Map<String, Object> response = new HashMap<>();
         try {
             // Vulnerable: No URL validation, allows internal network access
+            List<String> allowedUrls = Arrays.asList("https://google.com", "https://www.wikipedia.org");
             URL targetUrl = new URL(url);
+            if (!allowedUrls.contains(targetUrl.toString())) {
+                throw new IllegalArgumentException("Url is not allowed: " + targetUrl);
+            }
+
             HttpURLConnection connection = (HttpURLConnection) targetUrl.openConnection();
             connection.setRequestMethod("GET");
 
