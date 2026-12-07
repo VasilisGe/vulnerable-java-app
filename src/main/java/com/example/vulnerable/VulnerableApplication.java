@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * Intentionally Vulnerable Spring Boot Application
@@ -30,15 +31,20 @@ public class VulnerableApplication {
 
     // VULNERABILITY: Insecure CORS configuration (CWE-942)
     @Bean
-    public WebMvcConfigurer corsConfigurer() {
+    public WebMvcConfigurer corsConfigurer(
+        @Value("${app.cors.allowed-origins}") String origins,
+        @Value("${app.cors.allowed-methods}") String methods,
+        @Value("${app.cors.allowed-headers}") String headers,
+        @Value("${app.cors.allow-credentials}") boolean credentials
+    ) {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("*")  // Allows any origin
-                        .allowedMethods("*")  // Allows all HTTP methods
-                        .allowedHeaders("*")  // Allows all headers
-                        .allowCredentials(true);  // Dangerous with wildcard origin
+                        .allowedOrigins(origins.split(","))  // Allows any origin
+                        .allowedMethods(methods.split(","))  // Allows all HTTP methods
+                        .allowedHeaders(headers.split(","))  // Allows all headers
+                        .allowCredentials(credentials);  // Dangerous with wildcard origin
             }
         };
     }
