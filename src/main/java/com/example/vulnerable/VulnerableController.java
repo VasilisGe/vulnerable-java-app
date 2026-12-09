@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.HtmlUtils;
 import org.w3c.dom.Document;
 import org.yaml.snakeyaml.Yaml;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -92,6 +94,7 @@ public class VulnerableController {
                 """;
     }
 
+    private static final Logger logger = LoggerFactory.getLogger(VulnerableController.class);
     // VULNERABILITY: SQL Injection (CWE-89)
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> credentials) {
@@ -100,8 +103,7 @@ public class VulnerableController {
 
         // Vulnerable: Direct string concatenation simulating SQL injection
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-        System.out.println("Query: " + query); // This would be vulnerable in real SQL
-
+        logger.info("Query: {}", query);
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
             if (user.get(KEY_USERNAME).equals(username)) {
