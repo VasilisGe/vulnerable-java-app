@@ -187,7 +187,7 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Unrestricted File Upload (CWE-434)
-    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MiB
+    private static final long MAX_FILE_SIZE = (long) 10 * 1024 * 1024; // 10MiB
     
     @PostMapping("/upload")
     public Map<String, Object> uploadFile(@RequestParam("file") String fileContent,
@@ -419,7 +419,7 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Insecure Randomness (CWE-330)
-    private Random random = new SecureRandom();
+    private final Random random = new SecureRandom();
     @GetMapping("/token")
     public Map<String, Object> getToken() {
         // Vulnerable: Random is not cryptographically secure
