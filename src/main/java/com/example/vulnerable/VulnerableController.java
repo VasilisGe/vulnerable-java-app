@@ -103,7 +103,7 @@ public class VulnerableController {
 
         // Vulnerable: Direct string concatenation simulating SQL injection
         String query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'";
-        logger.info("Query: {}", query);
+        logger.info("Login attempt for username: {}", username.replaceAll("[\\r\\n]", ""));
         Map<String, Object> response = new HashMap<>();
         for (Map<String, Object> user : users) {
             if (user.get(KEY_USERNAME).equals(username)) {
